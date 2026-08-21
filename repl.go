@@ -7,18 +7,38 @@ import (
 	"os"
 )
 
+func commandHelp() error {
+	cliCommands := getCommands()
+	fmt.Println("Welcome to the Pokedex!")
+	fmt.Println("Usage: ")
+
+	for _, commandValue := range cliCommands {
+		fmt.Printf("%s : %s\n", commandValue.name, commandValue.description)
+	}
+
+	return nil
+}
+
 func commandExit() error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-var clicommands = map[string]cliCommand{
-	"exit": {
-		name:        "exit",
-		description: "Exit the Pokedex",
-		callback:    commandExit,
-	},
+func getCommands() map[string]cliCommand {
+	var cliCommands = map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name: "help",
+			description: "Displays a help message",
+			callback: commandHelp,
+		},
+	}
+	return cliCommands
 }
 
 type cliCommand struct {
@@ -35,7 +55,7 @@ func cleanInput(text string) []string {
 func startRepl(){
 	scanner := bufio.NewScanner(os.Stdin)
 
-
+	cliCommands := getCommands()
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
@@ -46,7 +66,7 @@ func startRepl(){
 		}
 
 		commandName := input[0]
-		command, ok := clicommands[commandName]
+		command, ok := cliCommands[commandName]
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
