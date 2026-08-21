@@ -1,8 +1,7 @@
 package main
 
-import (
-)
-
 func main() {
-	startRepl()
+	cliCommands := getCommands()
+	cfg := &config{cliCommands}
+	startRepl(cfg)
 }

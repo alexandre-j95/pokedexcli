@@ -4,18 +4,17 @@ import (
 	"testing"
 )
 
-
 func TestCleanInput(t *testing.T) {
-  cases := []struct {
+	cases := []struct {
 		input    string
 		expected []string
 	}{
-	{
+		{
 			input:    "  hello  world  ",
 			expected: []string{"hello", "world"},
 		},
 		{
-			input: "  Hello World ",
+			input:    "  Hello World ",
 			expected: []string{"hello", "world"},
 		},
 	}
@@ -27,7 +26,7 @@ func TestCleanInput(t *testing.T) {
 			t.Errorf("length of array doesn't match expected value %v : %v", len(actual), len(c.expected))
 			continue
 		}
-		
+
 		for i := range actual {
 			word := actual[i]
 			expectedWord := c.expected[i]

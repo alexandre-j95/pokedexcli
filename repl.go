@@ -1,50 +1,35 @@
 package main
 
 import (
-	"strings"
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
 
-func commandHelp() error {
-	cliCommands := getCommands()
-	fmt.Println("Welcome to the Pokedex!")
-	fmt.Println("Usage: ")
-
-	for _, commandValue := range cliCommands {
-		fmt.Printf("%s : %s\n", commandValue.name, commandValue.description)
-	}
-
-	return nil
-}
-
-func commandExit() error {
-	fmt.Println("Closing the Pokedex... Goodbye!")
-	os.Exit(0)
-	return nil
-}
-
 func getCommands() map[string]cliCommand {
-	var cliCommands = map[string]cliCommand{
+	return map[string]cliCommand{
 		"exit": {
 			name:        "exit",
 			description: "Exit the Pokedex",
 			callback:    commandExit,
 		},
 		"help": {
-			name: "help",
+			name:        "help",
 			description: "Displays a help message",
-			callback: commandHelp,
+			callback:    commandHelp,
 		},
 	}
-	return cliCommands
 }
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
+}
+
+type config struct {
+	commands map[string]cliCommand
 }
 
 func cleanInput(text string) []string {
@@ -52,11 +37,10 @@ func cleanInput(text string) []string {
 	return res
 }
 
-func startRepl(){
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
-
-	cliCommands := getCommands()
 	for {
+		fmt.Println()
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 
@@ -66,13 +50,14 @@ func startRepl(){
 		}
 
 		commandName := input[0]
-		command, ok := cliCommands[commandName]
+		cmd, ok := cfg.commands[commandName]
 		if !ok {
+			fmt.Println()
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		err := command.callback()
+		err := cmd.callback(cfg)
 		if err != nil {
 			fmt.Println("Command callback failed")
 		}
