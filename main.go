@@ -13,6 +13,7 @@ func main() {
 		pokeClient,
 		nil,
 		nil,
+		map[string]pokeapi.Pokemon{},
 	}
 	startRepl(cfg)
 }
